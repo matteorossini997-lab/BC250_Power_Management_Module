@@ -17,15 +17,16 @@ Derived from the user's request, not a separate plan file:
 because `power_display.h` and `power_overlay.h` did not yet exist. This was the
 intended missing-feature RED, before any production implementation.
 
-Logs: `/home/user/kicad-workspace/verification/software-display-red/`.
+Logs (local verification directory, not included in the repository): `<LOCAL_VERIFICATION_DIR>/software-display-red/`.
 
 ## Test commands
 
 Policy and lifecycle integration (no LVGL/ESP-IDF required):
 
 ```sh
-cc -std=c11 -Wall -Wextra -Werror -Imain/power tests/test_power_display.c main/power/power_display.c main/power/power_fsm.c -o /tmp/opencode/bc250-display-green
-/tmp/opencode/bc250-display-green
+mkdir -p /tmp/bc250-verification
+cc -std=c11 -Wall -Wextra -Werror -Imain/power tests/test_power_display.c main/power/power_display.c main/power/power_fsm.c -o /tmp/bc250-verification/bc250-display-green
+/tmp/bc250-verification/bc250-display-green
 ```
 
 Real LVGL renderer, not fake widget stubs: use LVGL **9.3.0**, upstream commit
@@ -68,7 +69,7 @@ PNG without installing new dependencies. The main agent visually inspected the
 montage: power symbol, ring countdown, shutdown label and Zzzz fit the round
 240×240 display area. These are host previews, not photographs of the Waveshare.
 Full logs, commands, gcov output, capture harness and PNGs are in
-`/home/user/kicad-workspace/verification/software-display-green/`.
+`<LOCAL_VERIFICATION_DIR>/software-display-green/`.
 
 Optional ASAN/UBSAN links failed because the host lacks `libasan_preinit.o`,
 `libasan` and `libubsan`. The C/C++ build resolver reproduced the same error with

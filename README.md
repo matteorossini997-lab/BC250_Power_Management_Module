@@ -132,6 +132,22 @@ Wi-Fi is disabled by default. There is no unauthenticated HTTP fallback, cloud d
 
 See [BC-250 power documentation](docs/BC250_POWER.md) for API usage, wiring requirements, state recovery and installation.
 
+### Local configuration and placeholders
+
+The repository does not require publishing your personal network settings or credentials. Replace the placeholders below with values from your own installation **locally**, before running setup commands or enabling the controller.
+
+| Placeholder / setting | Replace with |
+| --- | --- |
+| `REPLACE_WITH_ESP32_LAN_IP` | The private IPv4 address reserved for your ESP32 on your own LAN. |
+| `BC250_WIFI_SSID` | Your actual Wi-Fi network name, entered locally in ESP-IDF menuconfig. |
+| `BC250_WIFI_PASSWORD` | Your actual Wi-Fi password, entered locally in ESP-IDF menuconfig. |
+| `BC250_API_TOKEN` | The randomly generated token from `local/api-token`; do not use a fixed example token. |
+| `REPLACE_WITH_DEVICE_ID` | Your actual serial device identifier under `/dev/serial/by-id/`. |
+| `<LOCAL_VERIFICATION_DIR>` | Your own local verification/log directory, if reproducing the historical test procedures. |
+
+Generate a new TLS certificate, private key and random token for your installation using [the setup guide](docs/BC250_POWER.md). Do not commit generated `sdkconfig`, the `local/` directory, private keys, tokens, passwords or firmware binaries containing credentials. The GitHub Actions workflow uses synthetic network settings for compilation tests only; they are not deployment credentials.
+
+
 ## Hardware target
 
 | Component | Current configuration |
@@ -247,6 +263,6 @@ PCMonitorClient/    Upstream Windows C# / .NET Framework client
 
 This project builds on [Scarab Monitor by Richard Mabrouk (dragoncraft87)](https://github.com/dragoncraft87/PC-Monitor). The upstream project and its original Windows client are retained with their license and attribution.
 
-The Linux port, Waveshare adaptation and BC-250 monitoring/power-control extensions are the focus of this repository, maintained by Matteo Rossini.
+The Linux port, Waveshare adaptation and BC-250 monitoring/power-control extensions are the focus of this repository.
 
 Licensed under the [MIT License](LICENSE). See [third-party notices](THIRD-PARTY-NOTICES.txt) for bundled libraries and components.

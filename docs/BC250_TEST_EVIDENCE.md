@@ -27,10 +27,11 @@ intentional distinction, not a claim that the original test passed unchanged.
 Executed on the Linux development host, not on the BC250:
 
 ```sh
-cc -std=c11 -Wall -Wextra -Werror -Imain/power tests/test_power_fsm.c main/power/power_fsm.c -o /tmp/opencode/bc250-fsm-tests
-/tmp/opencode/bc250-fsm-tests
-cc -std=c11 -Wall -Wextra -Werror -Imain/power tests/test_power_security.c main/power/power_security.c -o /tmp/opencode/bc250-security-tests
-/tmp/opencode/bc250-security-tests
+mkdir -p /tmp/bc250-verification
+cc -std=c11 -Wall -Wextra -Werror -Imain/power tests/test_power_fsm.c main/power/power_fsm.c -o /tmp/bc250-verification/bc250-fsm-tests
+/tmp/bc250-verification/bc250-fsm-tests
+cc -std=c11 -Wall -Wextra -Werror -Imain/power tests/test_power_security.c main/power/power_security.c -o /tmp/bc250-verification/bc250-security-tests
+/tmp/bc250-verification/bc250-security-tests
 python3 -m unittest discover -s tests -v
 ```
 
@@ -39,11 +40,13 @@ pass**. The Python tests compile the shutdown hook with `BC250_HOOK_TEST` and
 exercise pseudo-terminals, not real serial devices. The production hook also
 compiles with strict warnings, but was **not executed**.
 
-Coverage collected using isolated Python tooling and GCC `--coverage`:
+Coverage collected using isolated Python tooling and GCC `--coverage` (create the local virtual environment and install coverage and pyserial before reproducing these commands):
 
 ```sh
-PYTHONPATH=linux_client /tmp/opencode/bc250-test-venv/bin/python -m coverage run --branch --source=power_agent,power_event,power_protocol -m unittest discover -s tests -v
-/tmp/opencode/bc250-test-venv/bin/python -m coverage report --fail-under=80
+python3 -m venv /tmp/bc250-verification/bc250-test-venv
+/tmp/bc250-verification/bc250-test-venv/bin/python -m pip install coverage pyserial
+PYTHONPATH=linux_client /tmp/bc250-verification/bc250-test-venv/bin/python -m coverage run --branch --source=power_agent,power_event,power_protocol -m unittest discover -s tests -v
+/tmp/bc250-verification/bc250-test-venv/bin/python -m coverage report --fail-under=80
 ```
 
 | Tested module | Coverage |
@@ -64,8 +67,8 @@ tests, coverage, Python/shell syntax and Ruff checks were rerun successfully.
 The LittleFS source path is now explicitly anchored to `${PROJECT_DIR}/lfs`;
 this path was inspected, not verified with an ESP-IDF build.
 
-Full local logs and exit codes are outside the repository in
-`/home/user/kicad-workspace/verification/software-final/`; post-refactor logs are
+Full local logs and exit codes are outside the repository (replace `<LOCAL_VERIFICATION_DIR>` with your local verification directory) in
+`<LOCAL_VERIFICATION_DIR>/software-final/`; post-refactor logs are
 in adjacent `software-final-refactor/`; earlier RED logs are
 under adjacent `software-red*` directories. The final 17-scenario run, coverage
 and lint results after the pending-sleep fix are in `software-final-sleep-guard/`.
@@ -95,7 +98,7 @@ contract tests, **not** a real systemd boot test.
 GREEN executor run: complete Python suite **31 tests OK**, Ruff on the new test
 and relevant agent modules clean, native FSM17/security/display5 tests pass,
 and `git diff --check` (working/staged) passes. Logs and exact commands/exits:
-`/home/user/kicad-workspace/verification/software-autostart-red/` and adjacent
+`<LOCAL_VERIFICATION_DIR>/software-autostart-red/` and adjacent
 `software-autostart-green/`. No production Python behavior changed; prior code
 coverage percentages are not remeasured whole-firmware coverage here.
 

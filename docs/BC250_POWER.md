@@ -127,16 +127,17 @@ dai nuovi defaults, in particolare per PSRAM e console.
 1. Riservare nel router un IPv4 per l'ESP32 e generare materiale locale:
 
    ```sh
-   python3 tools/generate_bc250_local.py --ip 192.168.1.50
+   ESP32_LAN_IP='REPLACE_WITH_ESP32_LAN_IP'
+   python3 tools/generate_bc250_local.py --ip "$ESP32_LAN_IP"
    ```
 
-   L'indirizzo è un **esempio**, da sostituire. Il tool crea certificato, chiave
+   Sostituire `REPLACE_WITH_ESP32_LAN_IP` con l'indirizzo IPv4 privato riservato al proprio ESP32. Il tool crea certificato, chiave
    privata e token casuale in `local/`, già ignorata da Git; rifiuta sovrascritture.
    Non stampa il token. Non inviare password Wi-Fi o token nelle chat/issue.
 
 2. In `idf.py menuconfig` → **BC250 power controller**:
    - abilitare `BC250_WIFI`;
-   - inserire SSID e password della rete **2,4 GHz WPA2/WPA3 compatibile WPA2**;
+   - inserire localmente i valori personali di `BC250_WIFI_SSID` e `BC250_WIFI_PASSWORD` per la propria rete **2,4 GHz WPA2/WPA3 compatibile WPA2**;
    - copiare localmente il contenuto di `local/api-token` in `BC250_API_TOKEN`;
    - mantenere `local/tls` come directory TLS;
    - verificare GPIO15/16/17/18, soglia lunga e ritardo iniziale.
@@ -145,7 +146,7 @@ dai nuovi defaults, in particolare per PSRAM e console.
 
    ```sh
    idf.py -DIDF_TARGET=esp32s3 build
-   idf.py -p /dev/serial/by-id/IL_TUO_CH343 flash
+   idf.py -p /dev/serial/by-id/REPLACE_WITH_DEVICE_ID flash
    ```
 
 Wi-Fi è disabilitato per default finché non viene configurato. Credenziali o TLS
@@ -155,12 +156,12 @@ il router e la riga seriale `PWR_NET:https://.../` permettono di trovarlo.
 `bc250-controller` è un hostname DHCP, **non un servizio mDNS `.local`**.
 
 Installare/verificare il certificato generato sul dispositivo dal quale si
-accede; non ignorare alla cieca gli avvisi TLS. Per un controllo da terminale:
+accede; non ignorare alla cieca gli avvisi TLS. Per un controllo da terminale, impostare prima `ESP32_LAN_IP` come sopra:
 
 ```sh
 curl --cacert local/tls/servercert.pem \
   -H "Authorization: Bearer $(cat local/api-token)" \
-  https://192.168.1.50/api/status
+  "https://${ESP32_LAN_IP}/api/status"
 ```
 
 Il token immesso nella pagina resta in memoria, non in cookie/localStorage/URL.
@@ -199,7 +200,7 @@ Installazione proposta, da adattare sulla **BC250 reale**:
 2. Scrivere `/etc/bc250-power.conf`, root-owned e mode 0600:
 
    ```ini
-   BC250_SERIAL=/dev/serial/by-id/IL_TUO_CH343
+   BC250_SERIAL=/dev/serial/by-id/REPLACE_WITH_DEVICE_ID
    ```
 
    Scrivere lo **stesso percorso, da solo e senza `BC250_SERIAL=`**, nel file
@@ -268,13 +269,13 @@ journalctl -u bc250-monitor.service -b --no-pager -n 80
 Avvio manuale alternativo:
 
 ```sh
-python3 linux_client/pc_monitor.py --power-control --port /dev/serial/by-id/IL_TUO_CH343
+python3 linux_client/pc_monitor.py --power-control --port /dev/serial/by-id/REPLACE_WITH_DEVICE_ID
 ```
 
 Per il solo bridge, senza dipendenze dei sensori:
 
 ```sh
-python3 linux_client/power_agent.py --port /dev/serial/by-id/IL_TUO_CH343 --no-telemetry --dry-run
+python3 linux_client/power_agent.py --port /dev/serial/by-id/REPLACE_WITH_DEVICE_ID --no-telemetry --dry-run
 ```
 
 `--dry-run` rifiuta ed annota le richieste OS: **non simula né disabilita i GPIO
