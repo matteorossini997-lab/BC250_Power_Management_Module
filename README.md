@@ -155,7 +155,11 @@ A dedicated **60 × 40 mm** power interface coordinates ATX standby power, ESP32
 
 ### Electrical schematic
 
-[![BC-250 electrical schematic — exported from the reconstructed KiCad schematic](hardware/pcb/images/schematic.png)](hardware/pcb/images/schematic.png)
+[![BC-250 electrical schematic — English, vector overview](hardware/pcb/images/schematic-en.svg)](hardware/pcb/images/schematic-en.svg)
+
+*Click the schematic for the full-resolution SVG. The eight functional blocks use English headings and retain the original KiCad component references, pin numbers and net labels.*
+
+[Detailed schematic notes](hardware/pcb/SCHEMATIC.md)
 
 ### Component render
 

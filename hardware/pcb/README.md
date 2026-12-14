@@ -19,11 +19,13 @@ Custom 60 × 40 mm, two-layer power interface between the ESP32-S3 monitor, an A
 
 ## Electrical schematic and component render
 
-![Electrical schematic from the supplied reconstructed design](images/schematic.png)
+[![English electrical schematic — full vector view](images/schematic-en.svg)](images/schematic-en.svg)
+
+[Detailed circuit notes and original schematic](SCHEMATIC.md)
 
 ![Illustrative isometric component render](images/render.svg)
 
-The schematic preview was rasterized from the supplied schematic PDF. The isometric illustration uses the actual KiCad footprint positions, with approximate component bodies. Neither image is a manufacturing file.
+The English schematic is a vector presentation of the supplied reconstructed PDF, organized into eight labelled functional blocks. Original schematic artwork is retained separately. The isometric illustration uses the actual KiCad footprint positions, with approximate component bodies. Neither image is a manufacturing file.
 
 ## Integration and limitations
 
