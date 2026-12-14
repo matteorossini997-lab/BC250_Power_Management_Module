@@ -1,217 +1,252 @@
-# Scarab Monitor
+# PC Monitor Linux
 
-**High-Performance Hardware Monitor (Desert-Spec Edition)**
+**An ESP32-S3 hardware telemetry display and headless Linux power controller for the AMD BC-250.**
 
-Real-time visualization of PC hardware metrics on 4 round GC9A01 displays, powered by ESP32-S3.
+[![BC250 power control](https://github.com/matteorossini997-lab/PC-Monitor-Linux/actions/workflows/bc250-tests.yml/badge.svg)](https://github.com/matteorossini997-lab/PC-Monitor-Linux/actions/workflows/bc250-tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **BC250 / Waveshare integration:** the current firmware also includes a
-> fail-safe power controller, Linux lifecycle hooks and authenticated LAN HTTPS
-> control. The hardware/defaults for this integration target the single-display
-> Waveshare ESP32-S3-LCD-1.28 (S3R2, 2 MB Quad PSRAM), not the original 4-display
-> DevKit wiring below. See **[BC250 setup, safety limits and tests](docs/BC250_POWER.md)**
-> before connecting power-control GPIOs or flashing.
+PC Monitor Linux started as a fork of [Scarab Monitor (dragoncraft87/PC-Monitor)](https://github.com/dragoncraft87/PC-Monitor), a Windows-oriented hardware monitor for four round LCDs. The goal of this project was to adapt that design to a compact, single-display device for a Linux PC, and then extend it into an independent power and monitoring interface for an AMD BC-250 system.
 
-![Scarab Monitor (Development Prototype)](https://github.com/user-attachments/assets/937ad4dd-c676-4e93-8e60-af66cce4760b)
-Scarab Monitor (Development Prototype) - Running on ESP32-S3 with GC9A01 Circular Display via USB Serial.
----
+The current implementation combines embedded C firmware, a Python Linux agent, a hardware-aware power state machine, systemd lifecycle integration and an optional authenticated web interface. Telemetry is collected on the host and rendered locally on the ESP32 rather than streaming display frames from the PC.
 
-## Why "Desert-Spec"?
+> **Project status:** software implemented, host tests and ESP-IDF firmware builds passing in CI. Physical BC-250 power-control validation is still required. Native suspend/resume is not qualified on this hardware. Read the [BC-250 setup and safety guide](docs/BC250_POWER.md) before wiring or flashing.
 
-This isn't marketing—it's engineering philosophy. Every feature exists because production environments demand it.
+## What this fork adds
 
-| Feature | Implementation | Why It Matters |
-|---------|----------------|----------------|
-| **Self-Healing Firmware** | ESP32 Task Watchdog Timer (5s hard-reset on freeze) + Mutex-locking for thread-safety | The system recovers from any firmware hang without user intervention |
-| **Fail-Safe Client** | Automatic fallback to "Lite Mode" (WMI) when admin drivers are blocked | Works in corporate environments with restricted driver policies |
-| **Zero-Config** | Automatic handshake + COM port scanning | No manual port selection, no config files, just plug and play |
-| **Data Integrity** | CRC32 checksums for identity data and image uploads | Corrupt packets are detected and rejected |
+| Area | Work implemented in this project |
+| --- | --- |
+| Linux telemetry | Python hardware collector using psutil, AMD GPU detection and nvtop, with optional NVIDIA NVML support. |
+| Single-display firmware | Adaptation to the Waveshare ESP32-S3-LCD-1.28, including Quad PSRAM, GC9A01 display configuration and CH343 UART transport. |
+| Embedded UI | Unified concentric-ring and split-ring layouts, configurable colors, GPU power telemetry and temperature alerts. |
+| Firmware reliability | Changes addressing USB CDC boot/reset issues, LVGL synchronization, mutex timeouts and SPI DMA tearing. |
+| Headless operation | A dedicated serial agent with handshake, reconnect handling, a persistent device path and systemd boot/restart integration. |
+| Power management | A fail-safe state machine coordinating ATX power, the BC-250 power-button interface and Linux lifecycle events. |
+| LAN control | Optional ESP32-hosted HTTPS interface and bearer-token authenticated API, independent of the host PC being online. |
+| Lifecycle visualization | Animated shutdown, confirmed-OFF countdown, LCD blanking and a sleep/wake overlay. |
+| Verification | Native C and Python regression tests, pseudo-terminal integration tests, real LVGL host rendering tests and ESP-IDF build matrix in GitHub Actions. |
 
----
+The original Scarab Monitor firmware, protocol, Windows client and associated assets form the upstream foundation. The focus of this fork is Linux, single-display hardware and the BC-250 integration.
 
-## Features
+## Architecture
 
-### Display Screens
+```mermaid
+flowchart TD
+    subgraph Linux["Linux host · AMD BC-250"]
+        Sensors["psutil / nvtop / NVML"]
+        Hooks["systemd lifecycle hooks"]
+        Agent["Python telemetry and power agent"]
+        Sensors --> Agent
+        Hooks <--> Agent
+    end
 
-- **CPU**: Load percentage (arc gauge), temperature with color coding
-- **GPU**: Load, temperature, VRAM usage
-- **RAM**: Used/Total with visual progress bar
-- **Network**: Connection type (LAN/WLAN), link speed, live upload/download rates
+    subgraph ESP["Waveshare ESP32-S3 · standby powered"]
+        Serial["Serial protocol"]
+        FSM["Power state machine"]
+        UI["LVGL resource and power display"]
+        API["Optional LAN HTTPS API"]
+        Serial <--> FSM
+        Serial --> UI
+        FSM --> UI
+        API --> FSM
+    end
 
-### Operating Modes
-
-| Mode | Requirements | Capabilities |
-|------|--------------|--------------|
-| **Full Mode** | Admin rights | Ring-0 hardware access via LibreHardwareMonitor, accurate CPU/GPU temperatures |
-| **Lite Mode** | Standard user | WMI/PerformanceCounter fallback, CPU temp displays "N/A" |
-
-### Reliability Features
-
-- **Infinite Reconnect**: Auto-reconnects on USB disconnect
-- **Graceful Shutdown**: Clean thread termination, no zombie processes
-- **Smart Port Discovery**: Automatically skips JTAG/Debug COM ports
-- **Screensaver**: Retro game icons after 30s idle
-
----
-
-## Communication Protocol
-
-### Physical Layer
-
-| Parameter | Value |
-|-----------|-------|
-| Interface | USB Serial (UART) |
-| Baud Rate | 115200 |
-| Data Bits | 8 |
-| Parity | None |
-| Stop Bits | 1 |
-
-### Handshake Sequence
-
-```
-PC  → ESP32:  WHO_ARE_YOU?
-ESP32 → PC:   SCARAB_CLIENT_OK
+    Agent <-->|"USB / CH343 UART"| Serial
+    Browser["Browser / LAN API client"] --> API
+    Button["Physical button"] --> FSM
+    FSM <-->|"Power requests / STATE feedback"| Interface["BC-250 / ATX interface PCB"]
 ```
 
-The client scans all COM ports, sends `WHO_ARE_YOU?`, and waits for the correct response. No manual port configuration required.
+The Linux agent owns the serial connection and sends both telemetry and lifecycle events. The ESP32 owns the display and power-state policy. The UI observes that policy; it does not issue ATX commands. Standby power allows the microcontroller to remain operational even when the main ATX rails and Linux host are off.
 
-### Data Format
+## Linux hardware monitoring
 
-ASCII-based, newline-terminated (`\n`):
+The collector in [linux_client/pc_monitor.py](linux_client/pc_monitor.py) provides:
 
-```
-CPU:<load>,CPUT:<temp>,GPU:<load>,GPUT:<temp>,VRAM:<used>/<total>,RAM:<used>/<total>,NET:<type>,SPEED:<speed>,DOWN:<mbps>,UP:<mbps>\n
-```
+- CPU utilization and temperature, RAM usage, and network throughput through psutil.
+- AMD GPU utilization, temperature, memory and power through `nvtop -s`, cached for one second.
+- Optional NVIDIA GPU telemetry through NVML.
+- Configurable display layout and theme colors sent to the ESP32 at startup.
 
-**Example:**
-```
-CPU:45,CPUT:62.5,GPU:30,GPUT:55.0,VRAM:4.2/12.0,RAM:16.5/32.0,NET:LAN,SPEED:1000 Mbps,DOWN:125.5,UP:10.2
-```
+Available sensors depend on the kernel, drivers and GPU tools. Missing readings are not guaranteed to be available; the current collector also uses fixed LAN/link-speed labels rather than automatic link detection.
 
-**Special Values:**
-- `-1` = Sensor unavailable (displays "N/A" on screen)
+For the BC-250/headless configuration, [power_agent.py](linux_client/power_agent.py) reuses the collector, performs the Scarab handshake and handles serial reconnection and lifecycle notifications. It can run without a graphical desktop or user login.
 
----
+### Communication protocol
 
-## Hardware
+Newline-terminated ASCII over USB serial (115200 baud, 8N1), retaining the original Scarab handshake:
 
-### Components
-
-| Component | Specification |
-|-----------|---------------|
-| MCU | ESP32-S3-DevKitC (8MB PSRAM required) |
-| Displays | 4x GC9A01 240x240 Round LCD (SPI) |
-| Connection | USB-C to PC |
-
-### Pin Assignment
-
-All displays share the SPI bus:
-
-| Signal | GPIO |
-|--------|------|
-| SCK | 4 |
-| MOSI | 5 |
-
-Individual control pins:
-
-| Display | CS | DC | RST |
-|---------|-----|-----|-----|
-| CPU | 12 | 11 | 13 |
-| GPU | 9 | 46 | 10 |
-| RAM | 8 | 18 | 3 |
-| Network | 16 | 15 | 17 |
-
-For detailed wiring instructions, see [docs/HARDWARE.md](docs/HARDWARE.md).
-
----
-
-## Installation
-
-### Windows Client
-
-1. Go to the **Releases** section on the right sidebar
-2. Download the latest `Scarab_Monitor_vX.X.zip`
-3. Extract to desired location (e.g., `C:\Tools\ScarabMonitor\`)
-4. Run `install_autostart.ps1` (Right-click → "Run with PowerShell")
-5. Choose installation mode:
-   - **[1] Full Mode**: Task Scheduler with Admin (recommended)
-   - **[2] Lite Mode**: Registry Run without Admin
-
-### Manual Start
-
-```powershell
-# Run from extracted directory
-.\PCMonitorClient.exe
+```text
+Host   -> ESP32: WHO_ARE_YOU?
+ESP32  -> Host:  SCARAB_CLIENT_OK
 ```
 
-### Tray Icon Status
+Example telemetry frame (illustrative values):
 
-| Color | Meaning |
-|-------|---------|
-| Red (blinking) | Initializing / Scanning ports |
-| Red (solid) | Disconnected |
-| Yellow | Connected (Lite Mode) |
-| Green | Connected (Full Mode) |
-
----
-
-## Development
-
-### Windows Client
-
-**Requirements:**
-- Visual Studio 2022 or VS Code
-- .NET Framework 4.7.2 SDK
-
-**Build:**
-```powershell
-cd PCMonitorClient
-dotnet build -c Release
+```text
+CPU:45,CPUT:62.5,GPU:30,GPUT:55.0,VRAM:4.2/12.0,RAM:16.5/32.0,PWR:35.0,NET:LAN,SPEED:1000 Mbps,DOWN:125.5,UP:10.2
 ```
 
-**Output:** `PCMonitorClient\bin\Release\net472\`
+The existing protocol is extended with UI configuration and power commands, lifecycle notifications, acknowledgements and status reporting.
 
-### ESP32 Firmware
+## Embedded firmware and display
 
-**Requirements:**
-- ESP-IDF 5.x
-- LVGL 9.x (managed via idf_component.yml)
+The firmware uses **ESP-IDF 5.4.3, C, FreeRTOS and LVGL 9.3**. The target is a 240 × 240 circular display, with rendering performed on the ESP32.
 
-**Build & Flash:**
+Two resource-monitoring layouts are implemented:
+
+- **Unified:** concentric rings for CPU, GPU, RAM and network information.
+- **Split ring:** CPU, GPU and RAM segments with temperature-based alerts and configurable theme colors.
+
+The power overlay adds a shutdown animation, an OFF countdown, an animated sleep indicator and startup/wake feedback. Only after confirmed OFF has lasted ten seconds does the controller blank the LCD and backlight. The ESP32 remains running from standby power, and missing telemetry alone never triggers this behavior.
+
+## BC-250 power controller
+
+The controller was developed to make a BC-250 system manageable through a physical button and a local network interface while coordinating with the operating system.
+
+| Input or event | Implemented behavior |
+| --- | --- |
+| Short press while confirmed OFF | Enable ATX power; conditionally pulse the BC-250 power button. |
+| Short press while running | Request a clean Linux shutdown. |
+| Physical button held for five seconds | Force power-off only when the latch is known ON; data loss is possible. |
+| Linux poweroff/halt | Wait for final OS confirmation and stable LOW STATE before releasing ATX. |
+| Linux reboot | Keep ATX enabled. |
+| Suspend / wake | Preserve ATX and require corroborated sleep state before a hardware wake pulse. Hardware support is not yet validated. |
+| Communication failure or ambiguous state | Avoid automatic ATX cuts and contradictory toggle requests. |
+
+The ATX latch is toggle-controlled and has no direct readback in the current hardware interface. Firmware therefore starts in an unknown state after reset and does not assume that a missing host or LOW STATE signal means that power is off. This is a deliberate safety constraint, not a fully solved hardware-feedback problem.
+
+The implementation includes debounce, duplicate-command suppression, bounded acknowledgements and explicit handling of failed or pending operations.
+
+### Linux lifecycle integration
+
+- A systemd service starts the agent at boot, with restart attempts every three seconds after unexpected exits.
+- A local Unix socket carries lifecycle notifications; the agent does not expose a TCP service.
+- A system-sleep hook reports suspend/resume events.
+- A small native C shutdown notifier sends the final poweroff confirmation without depending on Python or the main agent during late shutdown.
+
+### Local web interface
+
+When explicitly enabled, the ESP32 provides an HTTPS web UI and API for status, start, clean shutdown, sleep and wake. Requests are authenticated with a locally generated bearer token and TLS certificate; power-changing operations are POST requests.
+
+Wi-Fi is disabled by default. There is no unauthenticated HTTP fallback, cloud dependency or remote forced-off endpoint. Credentials and private keys are generated locally and must not be committed or distributed in firmware binaries.
+
+See [BC-250 power documentation](docs/BC250_POWER.md) for API usage, wiring requirements, state recovery and installation.
+
+## Hardware target
+
+| Component | Current configuration |
+| --- | --- |
+| Board | Waveshare ESP32-S3-LCD-1.28 |
+| MCU | ESP32-S3R2, 2 MB Quad PSRAM |
+| Flash | 16 MB |
+| Display | Integrated GC9A01, 240 × 240 |
+| Host transport | CH343 USB-to-UART bridge |
+| Power interface | External BC-250 / ATX interface PCB; not designed or modified by this repository |
+| Host | AMD BC-250 running Linux with systemd |
+
+**Do not use the upstream four-display DevKit wiring for this configuration.** The current defaults target the Waveshare board, including its UART bridge and power-control GPIOs. Consult the dedicated guide and verify voltage levels, standby supply and signal behavior before connecting an external power interface.
+
+## Getting started
+
+### 1. Inspect Linux telemetry without hardware
+
+Clone the project and create a Python environment:
+
 ```bash
-idf.py build
-idf.py -p COM3 flash monitor
+git clone https://github.com/matteorossini997-lab/PC-Monitor-Linux.git
+cd PC-Monitor-Linux
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r linux_client/requirements.txt
+python linux_client/pc_monitor.py --test
 ```
 
----
+Install `nvtop` using your distribution's package manager for AMD GPU telemetry. Test mode prints metrics without opening a serial port.
 
-## Project Structure
+### 2. Build the ESP32 firmware
 
-```
-scarab-monitor/
-├── main/                      # ESP32 Firmware
-│   ├── main_lvgl.c           # Application entry point
-│   ├── lvgl_gc9a01_driver.*  # Display driver
-│   ├── screens/              # LVGL screen implementations
-│   └── images/               # Screensaver assets
-├── PCMonitorClient/          # Windows Tray Client
-│   └── PCMonitorClient/
-│       ├── Program.cs        # Main + TrayContext
-│       ├── HardwareCollector.cs
-│       ├── StatusForm.cs
-│       └── install_autostart.ps1
-├── docs/                     # Documentation
-│   └── HARDWARE.md          # Assembly guide
-├── CMakeLists.txt           # ESP-IDF build config
-├── lv_conf.h                # LVGL configuration
-└── sdkconfig                # ESP-IDF settings
+With ESP-IDF 5.4.3 and the ESP32-S3 toolchain installed and activated:
+
+```bash
+idf.py -DIDF_TARGET=esp32s3 build
 ```
 
----
+Before flashing, check the board variant, PSRAM settings, power GPIO mapping and UART configuration in `sdkconfig.defaults` and `idf.py menuconfig`. Follow the [BC-250 guide](docs/BC250_POWER.md) for the actual flashing and setup procedure.
 
-## License
+### 3. Deploy the Linux agent
 
-MIT License - See [LICENSE](LICENSE) for details.
+For the supported headless deployment, use the systemd installation and stable `/dev/serial/by-id/...` device path described in the [setup guide](docs/BC250_POWER.md). Only one process should own the serial connection. The legacy telemetry-only script uses a fixed `/dev/ttyACM0` path and is not the recommended BC-250 production entry point.
 
----
+The agent also offers a `--dry-run` option for rejecting OS power requests. This does **not** disable physical GPIO actions on a connected ESP32.
 
-*Scarab Monitor - Desert-Spec Edition*
+## Testing and verification
+
+The power-control extension was developed using RED → GREEN regression checkpoints, including tests for contradictory STATE feedback, premature wake requests, the five-second physical-button threshold and the ten-second display-OFF deadline.
+
+| Verification | Recorded result |
+| --- | --- |
+| Native power FSM | 17 scenarios passed |
+| Native security / ACK parser | Passed |
+| Display policy | 5 scenarios passed |
+| Linux agent, lifecycle hooks and autostart | 31 Python tests passed at the autostart checkpoint |
+| Real LVGL 9.3 host rendering | Passed |
+| ESP-IDF 5.4.3 firmware, Wi-Fi disabled | CI build passed |
+| ESP-IDF 5.4.3 firmware, HTTPS enabled | CI build passed |
+
+The [verified GitHub Actions run](https://github.com/matteorossini997-lab/PC-Monitor-Linux/actions/runs/39394819418) passed all four jobs at commit [29c3a23](https://github.com/matteorossini997-lab/PC-Monitor-Linux/commit/29c3a234551701281150bd94222847c7b642dc90). The evidence documents below preserve the earlier local test checkpoints, before remote CI and firmware builds were verified.
+
+Run the host tests from the repository root:
+
+```bash
+python -m pip install pyserial
+python -m unittest discover -s tests -v
+
+cc -std=c11 -Wall -Wextra -Werror -Imain/power \
+  tests/test_power_fsm.c main/power/power_fsm.c -o /tmp/bc250-tests
+/tmp/bc250-tests
+```
+
+Tests do not execute real system shutdowns or operate physical power GPIOs.
+
+### Remaining hardware validation
+
+Passing software tests and target compilation do not establish that the real power circuit is safe to operate. Physical validation remains necessary for TPMS1 STATE voltage and timing, latch synchronization after reset, actual ATX and button pulse behavior, USB availability during shutdown, display/backlight control and native BC-250 suspend/resume. Community reports indicate that native suspend may not wake correctly; a software pseudo-sleep alternative is not implemented here.
+
+## Repository layout
+
+```text
+main/
+  drivers/          Serial communication
+  screens/          Unified and split-ring resource displays
+  power/            Power FSM, hardware controller, security and HTTPS
+  ui/               Power overlays, screensavers and UI management
+  storage/          Persistent settings and assets
+linux_client/
+  pc_monitor.py     Linux hardware collector and legacy telemetry client
+  power_agent.py    Headless telemetry and power bridge
+  power_event.py    Lifecycle event forwarding
+  power_protocol.py Serial power protocol
+  systemd/          Service, sleep hook and native final-shutdown notifier
+tests/              C/Python regression and LVGL rendering tests
+tools/              Local TLS and token generation
+docs/               Setup, hardware research and verification evidence
+PCMonitorClient/    Upstream Windows C# / .NET Framework client
+.github/workflows/  Automated tests and firmware build matrix
+```
+
+## Documentation
+
+- [BC-250 setup, operation and electrical safety](docs/BC250_POWER.md)
+- [Power-controller test evidence](docs/BC250_TEST_EVIDENCE.md)
+- [Display and LVGL test evidence](docs/BC250_DISPLAY_TEST_EVIDENCE.md)
+- [TPMS1 signal and suspend research](docs/BC250_TPMS1_RESEARCH.md)
+- [Original four-display hardware guide (upstream reference)](docs/HARDWARE.md)
+- [Original software guide (historical upstream reference)](docs/SOFTWARE.md)
+
+## Credits and license
+
+This project builds on [Scarab Monitor by Richard Mabrouk (dragoncraft87)](https://github.com/dragoncraft87/PC-Monitor). The upstream project and its original Windows client are retained with their license and attribution.
+
+The Linux port, Waveshare adaptation and BC-250 monitoring/power-control extensions are the focus of this repository, maintained by Matteo Rossini.
+
+Licensed under the [MIT License](LICENSE). See [third-party notices](THIRD-PARTY-NOTICES.txt) for bundled libraries and components.
