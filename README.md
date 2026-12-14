@@ -9,14 +9,14 @@ The BC-250 Power Management Module started as a fork of [Scarab Monitor (dragonc
 
 The current implementation combines embedded C firmware, a Python Linux agent, a hardware-aware power state machine, systemd lifecycle integration and an optional authenticated web interface. Telemetry is collected on the host and rendered locally on the ESP32 rather than streaming display frames from the PC.
 
-> **Project status:** software implemented, host tests and ESP-IDF firmware builds passing in CI. Physical BC-250 power-control validation is still required. Native suspend/resume is not qualified on this hardware. Read the [BC-250 setup and safety guide](docs/BC250_POWER.md) before wiring or flashing.
+> **Project status:** software implemented, host tests and ESP-IDF firmware builds passing in CI. A final pre-assembly prototype demonstration has been recorded; complete electrical and power-state validation remains necessary. Native suspend/resume is not qualified on this hardware. Read the [BC-250 setup and safety guide](docs/BC250_POWER.md) before wiring or flashing.
 
 ## What this fork adds
 
 | Area | Work implemented in this project |
 | --- | --- |
 | Linux telemetry | Python hardware collector using psutil, AMD GPU detection and nvtop, with optional NVIDIA NVML support. |
-| Single-display firmware | Adaptation to the Waveshare ESP32-S3-LCD-1.28, including Quad PSRAM, GC9A01 display configuration and CH343 UART transport. |
+| Single-display firmware | Adaptation to the Waveshare ESP32-S3-LCD-1.28-B, including Quad PSRAM, GC9A01 display configuration and CH343 UART transport. |
 | Embedded UI | Unified concentric-ring and split-ring layouts, configurable colors, GPU power telemetry and temperature alerts. |
 | Firmware reliability | Changes addressing USB CDC boot/reset issues, LVGL synchronization, mutex timeouts and SPI DMA tearing. |
 | Headless operation | A dedicated serial agent with handshake, reconnect handling, a persistent device path and systemd boot/restart integration. |
@@ -166,17 +166,36 @@ A dedicated **60 × 40 mm** power interface coordinates ATX standby power, ESP32
 See the [hardware section](hardware/pcb/README.md) and [BC-250 setup and safety guide](docs/BC250_POWER.md). Physical hardware validation remains required.
 <!-- BC250-PCB-END -->
 
+## Mechanical integration and 3D-printable enclosure
+
+The power-management module is integrated into a modified front case and faceplate of the **NexGen3D DIY Steam Machine — REDUX Edition**. The design accommodates the circular Waveshare display and a separate illuminated power button.
+
+Two modified STEP exports (front case and faceplate) are documented in the [mechanical integration section](hardware/enclosure/README.md).
+
+**Special thanks to NexGen3D (NexGen-3D-Printing)** for the original enclosure design: [DIY Steam Machine — REDUX Edition on Printables](https://www.printables.com/model/1649679-nexgen3d-diy-steam-machine-redux-edition).
+
+## Final pre-assembly bench test
+
+The physical prototype has been demonstrated on the bench before final installation, with resource telemetry visible on the circular display and the illuminated power button fitted to the front panel. See the [test recording section](docs/media/README.md).
+
+<!-- bench-preview-start -->
+<!-- bench-preview-end -->
+
+This recording is a prototype demonstration, not full electrical qualification.
+
 ## Hardware target
 
 | Component | Current configuration |
 | --- | --- |
-| Board | Waveshare ESP32-S3-LCD-1.28 |
+| Board | [Waveshare ESP32-S3-LCD-1.28-B](https://www.waveshare.com/product/esp32-s3-lcd-1.28-b.htm) — CNC metal enclosure |
 | MCU | ESP32-S3R2, 2 MB Quad PSRAM |
 | Flash | 16 MB |
 | Display | Integrated GC9A01, 240 × 240 |
 | Host transport | CH343 USB-to-UART bridge |
 | Power interface | External BC-250 / ATX interface PCB; see the hardware section |
 | Host | AMD BC-250 running Linux with systemd |
+
+The exact display module used is the **Waveshare ESP32-S3-LCD-1.28-B**, the metal-case variant of the ESP32-S3-LCD-1.28. See the [official product page](https://www.waveshare.com/product/esp32-s3-lcd-1.28-b.htm) and [Waveshare documentation](https://docs.waveshare.com/ESP32-S3-LCD-1.28) for pinout, specifications and board resources.
 
 **Do not use the upstream four-display DevKit wiring for this configuration.** The current defaults target the Waveshare board, including its UART bridge and power-control GPIOs. Consult the dedicated guide and verify voltage levels, standby supply and signal behavior before connecting an external power interface.
 
@@ -283,4 +302,6 @@ This project builds on [Scarab Monitor by Richard Mabrouk (dragoncraft87)](https
 
 The Linux port, Waveshare adaptation and BC-250 monitoring/power-control extensions are the focus of this repository.
 
-Licensed under the [MIT License](LICENSE). See [third-party notices](THIRD-PARTY-NOTICES.txt) for bundled libraries and components.
+The enclosure CAD remix is derived from [NexGen3D's REDUX design](https://www.printables.com/model/1649679-nexgen3d-diy-steam-machine-redux-edition). Its upstream licensing terms apply separately from the software license; see the [mechanical integration notes](hardware/enclosure/README.md).
+
+Software licensed under the [MIT License](LICENSE). See [third-party notices](THIRD-PARTY-NOTICES.txt) for bundled libraries and components.
