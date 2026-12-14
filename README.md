@@ -1,4 +1,4 @@
-# PC Monitor Linux
+# BC250_Power_Managment_Module
 
 **An ESP32-S3 hardware telemetry display and headless Linux power controller for the AMD BC-250.**
 
