@@ -1,8 +1,8 @@
-# BC250_Power_Managment_Module
+# BC250_Power_Management_Module
 
 **An ESP32-S3 hardware telemetry display and headless Linux power controller for the AMD BC-250.**
 
-[![BC250 power control](https://github.com/matteorossini997-lab/BC250_Power_Managment_Module/actions/workflows/bc250-tests.yml/badge.svg)](https://github.com/matteorossini997-lab/BC250_Power_Managment_Module/actions/workflows/bc250-tests.yml)
+[![BC250 power control](https://github.com/matteorossini997-lab/BC250_Power_Management_Module/actions/workflows/bc250-tests.yml/badge.svg)](https://github.com/matteorossini997-lab/BC250_Power_Management_Module/actions/workflows/bc250-tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 The BC-250 Power Management Module started as a fork of [Scarab Monitor (dragoncraft87/PC-Monitor)](https://github.com/dragoncraft87/PC-Monitor), a Windows-oriented hardware monitor for four round LCDs. The goal of this project was to adapt that design to a compact, single-display device for a Linux PC, and then extend it into an independent power and monitoring interface for an AMD BC-250 system.
@@ -187,8 +187,8 @@ See the [hardware section](hardware/pcb/README.md) and [BC-250 setup and safety 
 Clone the project and create a Python environment:
 
 ```bash
-git clone https://github.com/matteorossini997-lab/BC250_Power_Managment_Module.git
-cd BC250_Power_Managment_Module
+git clone https://github.com/matteorossini997-lab/BC250_Power_Management_Module.git
+cd BC250_Power_Management_Module
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r linux_client/requirements.txt
@@ -227,7 +227,7 @@ The power-control extension was developed using RED → GREEN regression checkpo
 | ESP-IDF 5.4.3 firmware, Wi-Fi disabled | CI build passed |
 | ESP-IDF 5.4.3 firmware, HTTPS enabled | CI build passed |
 
-The [verified GitHub Actions run](https://github.com/matteorossini997-lab/BC250_Power_Managment_Module/actions/runs/39394819418) passed all four jobs at commit [29c3a23](https://github.com/matteorossini997-lab/BC250_Power_Managment_Module/commit/29c3a234551701281150bd94222847c7b642dc90). The evidence documents below preserve the earlier local test checkpoints, before remote CI and firmware builds were verified.
+The [verified GitHub Actions run](https://github.com/matteorossini997-lab/BC250_Power_Management_Module/actions/runs/39394819418) passed all four jobs at commit [29c3a23](https://github.com/matteorossini997-lab/BC250_Power_Management_Module/commit/29c3a234551701281150bd94222847c7b642dc90). The evidence documents below preserve the earlier local test checkpoints, before remote CI and firmware builds were verified.
 
 Run the host tests from the repository root:
 
