@@ -1,6 +1,8 @@
 # BC250_Power_Management_Module
 
-**An ESP32-S3 hardware telemetry display and headless Linux power controller for the AMD BC-250.**
+**A power management and hardware telemetry module for the AMD BC-250, specifically designed to integrate with [NexGen3D's DIY Steam Machine — REDUX Edition](https://www.printables.com/model/1649679-nexgen3d-diy-steam-machine-redux-edition).**
+
+Built around the Waveshare ESP32-S3-LCD-1.28-B, the module complements the REDUX enclosure with an integrated circular status display, illuminated power button, custom ATX power interface and headless Linux power control. It is an add-on to NexGen3D's enclosure project, not a standalone replacement for it.
 
 [![BC250 power control](https://github.com/matteorossini997-lab/BC250_Power_Management_Module/actions/workflows/bc250-tests.yml/badge.svg)](https://github.com/matteorossini997-lab/BC250_Power_Management_Module/actions/workflows/bc250-tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -172,7 +174,7 @@ See the [hardware section](hardware/pcb/README.md) and [BC-250 setup and safety 
 
 ## Mechanical integration and 3D-printable enclosure
 
-The power-management module is integrated into a modified front case and faceplate of the **NexGen3D DIY Steam Machine — REDUX Edition**. The design accommodates the circular Waveshare display and a separate illuminated power button.
+The power-management module was specifically developed to integrate into NexGen3D's REDUX enclosure. The modified front case and faceplate are mechanical adaptations of the [original DIY Steam Machine — REDUX Edition](https://www.printables.com/model/1649679-nexgen3d-diy-steam-machine-redux-edition), which remains the reference for the rest of the enclosure. The design accommodates the circular Waveshare display and a separate illuminated power button.
 
 Two modified STEP exports (front case and faceplate) are documented in the [mechanical integration section](hardware/enclosure/README.md).
 
@@ -183,6 +185,7 @@ Two modified STEP exports (front case and faceplate) are documented in the [mech
 The physical prototype has been demonstrated on the bench before final installation, with resource telemetry visible on the circular display and the illuminated power button fitted to the front panel. See the [test recording section](docs/media/README.md).
 
 <!-- bench-preview-start -->
+> **Video:** the final pre-assembly recording has been made, but the video attachment has not yet been uploaded to GitHub. See the [test recording section](docs/media/README.md) for details.
 <!-- bench-preview-end -->
 
 This recording is a prototype demonstration, not full electrical qualification.

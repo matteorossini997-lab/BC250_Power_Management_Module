@@ -1,6 +1,6 @@
 # Mechanical integration — REDUX enclosure remix
 
-This module is integrated into the front of a BC-250 Steam Machine enclosure, with a circular display and a separate illuminated power button.
+This module was specifically designed as an add-on for [NexGen3D's DIY Steam Machine — REDUX Edition](https://www.printables.com/model/1649679-nexgen3d-diy-steam-machine-redux-edition), integrating the circular display and a separate illuminated power button into the front of the enclosure. The original NexGen3D project remains the reference for the rest of the case.
 
 ## Modified CAD files
 
