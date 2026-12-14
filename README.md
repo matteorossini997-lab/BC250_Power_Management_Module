@@ -9,6 +9,14 @@ Built around the Waveshare ESP32-S3-LCD-1.28-B, the module complements the REDUX
 
 The BC-250 Power Management Module started as a fork of [Scarab Monitor (dragoncraft87/PC-Monitor)](https://github.com/dragoncraft87/PC-Monitor), a Windows-oriented hardware monitor for four round LCDs. The goal of this project was to adapt that design to a compact, single-display device for a Linux PC, and then extend it into an independent power and monitoring interface for an AMD BC-250 system.
 
+## Prototype in action
+
+<p align="center">
+  <a href="docs/media/final-pre-assembly-test.mp4"><img src="docs/media/final-pre-assembly-test.gif" width="300" alt="Animated demonstration of the BC-250 module integrated into NexGen3D's REDUX enclosure"></a>
+</p>
+
+<p align="center"><em>Final pre-assembly bench test — 22-second silent animation.</em><br><a href="docs/media/final-pre-assembly-test.mp4">Watch the MP4 video</a> · <a href="docs/media/README.md">Test details</a></p>
+
 The current implementation combines embedded C firmware, a Python Linux agent, a hardware-aware power state machine, systemd lifecycle integration and an optional authenticated web interface. Telemetry is collected on the host and rendered locally on the ESP32 rather than streaming display frames from the PC.
 
 > **Project status:** software implemented, host tests and ESP-IDF firmware builds passing in CI. A final pre-assembly prototype demonstration has been recorded; complete electrical and power-state validation remains necessary. Native suspend/resume is not qualified on this hardware. Read the [BC-250 setup and safety guide](docs/BC250_POWER.md) before wiring or flashing.
@@ -185,7 +193,7 @@ Two modified STEP exports (front case and faceplate) are documented in the [mech
 The physical prototype has been demonstrated on the bench before final installation, with resource telemetry visible on the circular display and the illuminated power button fitted to the front panel. See the [test recording section](docs/media/README.md).
 
 <!-- bench-preview-start -->
-> **Video:** the final pre-assembly recording has been made, but the video attachment has not yet been uploaded to GitHub. See the [test recording section](docs/media/README.md) for details.
+The full recording is available as [MP4](docs/media/final-pre-assembly-test.mp4). The looping preview is displayed at the top of this README under [Prototype in action](#prototype-in-action).
 <!-- bench-preview-end -->
 
 This recording is a prototype demonstration, not full electrical qualification.
