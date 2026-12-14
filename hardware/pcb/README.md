@@ -17,14 +17,14 @@ Custom 60 × 40 mm, two-layer power interface between the ESP32-S3 monitor, an A
 | J3 | ESP32 standby supply, ground, button sense, power request, STATE and BC-250 button request |
 | J4 | BC-250 power button, STATE and ground |
 
-## Routing previews
+## Electrical schematic and component render
 
-![Top copper routing](images/front-routing.svg)
+![Electrical schematic from the supplied reconstructed design](images/schematic.png)
 
-![Bottom routing](images/back-routing.svg)
+![Illustrative isometric component render](images/render.svg)
 
-These are simplified previews derived from the supplied KiCad pad and track coordinates, viewed from the component side; pad shapes are simplified and the bottom ground pour is omitted. They are not fabrication files.
+The schematic preview was rasterized from the supplied schematic PDF. The isometric illustration uses the actual KiCad footprint positions, with approximate component bodies. Neither image is a manufacturing file.
 
 ## Integration and limitations
 
-See [firmware configuration, wiring and safety](../../docs/BC250_POWER.md). The latch has no independent readback. The design is not presented as electrically qualified: verify signal voltage, standby behavior, power sequencing and the complete board before connecting it to hardware. The physical button LED is external to this PCB. Do not use the routing previews for manufacturing.
+See [firmware configuration, wiring and safety](../../docs/BC250_POWER.md). The latch has no independent readback. The design is not presented as electrically qualified: verify signal voltage, standby behavior, power sequencing and the complete board before connecting it to hardware. The physical button LED is external to this PCB. Do not use the component illustration for manufacturing.

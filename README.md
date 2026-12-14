@@ -149,17 +149,21 @@ Generate a new TLS certificate, private key and random token for your installati
 
 
 <!-- BC250-PCB-START -->
-## Custom BC-250 power interface PCB
+## Custom BC-250 power interface
 
-The project also includes a custom **60 × 40 mm, two-layer power interface** for coordinating ATX standby power, ESP32 control signals and the BC-250 power button. The circuit uses a fused standby input, Schmitt-trigger conditioning, a 74HC74 latch, a 2N7000 PS_ON# output and optocouplers.
+A dedicated **60 × 40 mm** power interface coordinates ATX standby power, ESP32 control signals and the BC-250 power button. The circuit uses a fused standby input, Schmitt-trigger conditioning, a 74HC74 latch, a 2N7000 PS_ON# output and optocouplers.
 
-| Front copper | Back copper |
-| --- | --- |
-| ![Front routing preview](hardware/pcb/images/front-routing.svg) | ![Back routing preview](hardware/pcb/images/back-routing.svg) |
+### Electrical schematic
 
-Simplified routing previews from the supplied KiCad design, viewed from the component side; ground pour omitted.
+[![BC-250 electrical schematic — exported from the reconstructed KiCad schematic](hardware/pcb/images/schematic.png)](hardware/pcb/images/schematic.png)
 
-See the [PCB hardware section](hardware/pcb/README.md) for the circuit overview and [BC-250 setup and safety guide](docs/BC250_POWER.md) for integration. Hardware validation is still required.
+### Component render
+
+![BC-250 isometric component render](hardware/pcb/images/render.svg)
+
+*Illustrative isometric view based on the KiCad footprint positions. Component body shapes are approximate; this is not a photograph or a native KiCad 3D export.*
+
+See the [hardware section](hardware/pcb/README.md) and [BC-250 setup and safety guide](docs/BC250_POWER.md). Physical hardware validation remains required.
 <!-- BC250-PCB-END -->
 
 ## Hardware target
