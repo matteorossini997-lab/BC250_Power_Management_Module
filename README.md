@@ -148,6 +148,20 @@ The repository does not require publishing your personal network settings or cre
 Generate a new TLS certificate, private key and random token for your installation using [the setup guide](docs/BC250_POWER.md). Do not commit generated `sdkconfig`, the `local/` directory, private keys, tokens, passwords or firmware binaries containing credentials. The GitHub Actions workflow uses synthetic network settings for compilation tests only; they are not deployment credentials.
 
 
+<!-- BC250-PCB-START -->
+## Custom BC-250 power interface PCB
+
+The project also includes a custom **60 × 40 mm, two-layer power interface** for coordinating ATX standby power, ESP32 control signals and the BC-250 power button. The circuit uses a fused standby input, Schmitt-trigger conditioning, a 74HC74 latch, a 2N7000 PS_ON# output and optocouplers.
+
+| Front copper | Back copper |
+| --- | --- |
+| ![Front routing preview](hardware/pcb/images/front-routing.svg) | ![Back routing preview](hardware/pcb/images/back-routing.svg) |
+
+Simplified routing previews from the supplied KiCad design, viewed from the component side; ground pour omitted.
+
+See the [PCB hardware section](hardware/pcb/README.md) for the circuit overview and [BC-250 setup and safety guide](docs/BC250_POWER.md) for integration. Hardware validation is still required.
+<!-- BC250-PCB-END -->
+
 ## Hardware target
 
 | Component | Current configuration |
@@ -157,7 +171,7 @@ Generate a new TLS certificate, private key and random token for your installati
 | Flash | 16 MB |
 | Display | Integrated GC9A01, 240 × 240 |
 | Host transport | CH343 USB-to-UART bridge |
-| Power interface | External BC-250 / ATX interface PCB; not designed or modified by this repository |
+| Power interface | External BC-250 / ATX interface PCB; see the hardware section |
 | Host | AMD BC-250 running Linux with systemd |
 
 **Do not use the upstream four-display DevKit wiring for this configuration.** The current defaults target the Waveshare board, including its UART bridge and power-control GPIOs. Consult the dedicated guide and verify voltage levels, standby supply and signal behavior before connecting an external power interface.
